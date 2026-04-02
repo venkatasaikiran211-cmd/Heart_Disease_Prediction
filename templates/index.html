@@ -3,134 +3,444 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Heart Disease Predictor</title>
+  <title>CardioScan — Heart Disease Risk Assessment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --surface2:  #1c2128;
+      --border:    #30363d;
+      --accent:    #2f81f7;
+      --accent-h:  #388bfd;
+      --danger:    #f85149;
+      --success:   #3fb950;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --radius:    10px;
+    }
 
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-    }
-
-    .card {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 2.5rem;
-      width: 100%;
-      max-width: 720px;
-      color: #e0e0e0;
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 1.8rem;
-      margin-bottom: 0.4rem;
-      color: #e94560;
-    }
-
-    .subtitle {
-      text-align: center;
-      font-size: 0.85rem;
-      color: #aaa;
-      margin-bottom: 2rem;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-    }
-
-    .field {
-      display: flex;
       flex-direction: column;
-      gap: 0.3rem;
     }
+
+    /* ── Top Nav ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-brand .dot {
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .nav-badge {
+      font-size: 0.72rem;
+      background: rgba(47,129,247,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(47,129,247,0.3);
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* ── Layout ── */
+    main {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.3rem;
+    }
+
+    .page-header p {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* ── Section Card ── */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface2);
+    }
+
+    .section-header .icon {
+      width: 20px; height: 20px;
+      background: rgba(47,129,247,0.15);
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .section-header span {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .section-body { padding: 1.25rem; }
+
+    /* ── Grid ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+    /* ── Field ── */
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
 
     label {
-      font-size: 0.78rem;
-      color: #ccc;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
-    input {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 8px;
-      padding: 0.55rem 0.8rem;
-      color: #fff;
-      font-size: 0.9rem;
+    .input-wrap { position: relative; }
+
+    input[type="number"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.55rem 0.75rem;
+      color: var(--text);
+      font-size: 0.875rem;
+      font-family: 'Inter', sans-serif;
       outline: none;
-      transition: border 0.2s;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      -moz-appearance: textfield;
     }
 
-    input:focus { border-color: #e94560; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
 
-    button {
-      margin-top: 1.5rem;
-      width: 100%;
-      padding: 0.85rem;
-      background: #e94560;
-      color: #fff;
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47,129,247,0.12);
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      color: #484f58;
+      margin-top: 0.15rem;
+    }
+
+    /* ── Action Bar ── */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--surface2);
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-reset {
+      padding: 0.55rem 1.1rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-reset:hover { border-color: var(--text); color: var(--text); }
+
+    .btn-predict {
+      padding: 0.55rem 1.4rem;
+      background: var(--accent);
       border: none;
-      border-radius: 10px;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-predict:hover  { background: var(--accent-h); }
+    .btn-predict:active { transform: scale(0.98); }
+
+    /* ── Result Banner ── */
+    .result-banner {
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+    .result-banner.positive {
+      background: rgba(248,81,73,0.08);
+      border-color: rgba(248,81,73,0.3);
+    }
+
+    .result-banner.negative {
+      background: rgba(63,185,80,0.08);
+      border-color: rgba(63,185,80,0.3);
+    }
+
+    .result-icon {
+      font-size: 2rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .result-text .label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.2rem;
+    }
+
+    .result-banner.positive .label { color: var(--danger); }
+    .result-banner.negative .label { color: var(--success); }
+
+    .result-text .message {
       font-size: 1rem;
       font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      color: var(--text);
     }
 
-    button:hover  { background: #c73652; }
-    button:active { transform: scale(0.98); }
+    .result-text .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
 
-    .result {
-      margin-top: 1.5rem;
+    /* ── Footer ── */
+    footer {
       text-align: center;
-      font-size: 1.2rem;
-      font-weight: 600;
-      padding: 1rem;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.12);
+      padding: 1.5rem;
+      font-size: 0.75rem;
+      color: #484f58;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🫀 Heart Disease Predictor</h1>
-    <p class="subtitle">Enter patient features below and click Predict</p>
+
+  <nav>
+    <div class="nav-brand">
+      <div class="dot"></div>
+      CardioScan
+    </div>
+    <span class="nav-badge">ML · v1.0</span>
+  </nav>
+
+  <main>
+
+    <!-- Result Banner -->
+    {% if prediction %}
+      {% if 'Detected' in prediction %}
+      <div class="result-banner positive">
+        <div class="result-icon">⚠️</div>
+        <div class="result-text">
+          <div class="label">Assessment Result</div>
+          <div class="message">Heart Disease Risk Detected</div>
+          <div class="sub">Please consult a cardiologist for further evaluation.</div>
+        </div>
+      </div>
+      {% else %}
+      <div class="result-banner negative">
+        <div class="result-icon">✅</div>
+        <div class="result-text">
+          <div class="label">Assessment Result</div>
+          <div class="message">No Heart Disease Detected</div>
+          <div class="sub">Results appear normal. Maintain a healthy lifestyle.</div>
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>Heart Disease Risk Assessment</h1>
+      <p>Enter the patient's clinical parameters below to generate a prediction using the trained ML model.</p>
+    </div>
 
     <form method="POST" action="/predict">
-      <div class="grid">
-        {% for feature in features %}
-        <div class="field">
-          <label for="{{ feature }}">{{ feature.replace('_', ' ') }}</label>
-          <input
-            type="number"
-            step="any"
-            id="{{ feature }}"
-            name="{{ feature }}"
-            placeholder="0"
-            required
-          />
+
+      <!-- Patient Info -->
+      <div class="section">
+        <div class="section-header">
+          <div class="icon">👤</div>
+          <span>Patient Demographics</span>
         </div>
-        {% endfor %}
+        <div class="section-body">
+          <div class="grid-3">
+            <div class="field">
+              <label for="age">Age <span style="color:#484f58">(years)</span></label>
+              <input type="number" id="age" name="age" placeholder="e.g. 54" min="1" max="120" step="1" required />
+            </div>
+            <div class="field">
+              <label for="sex">Sex <span style="color:#484f58">(0=F, 1=M)</span></label>
+              <input type="number" id="sex" name="sex" placeholder="0 or 1" min="0" max="1" step="1" required />
+            </div>
+            <div class="field">
+              <label for="cp">Chest Pain Type <span style="color:#484f58">(0–3)</span></label>
+              <input type="number" id="cp" name="cp" placeholder="0–3" min="0" max="3" step="1" required />
+            </div>
+          </div>
+        </div>
       </div>
 
-      <button type="submit">🔍 Predict</button>
-    </form>
+      <!-- Vitals -->
+      <div class="section">
+        <div class="section-header">
+          <div class="icon">🩺</div>
+          <span>Clinical Vitals</span>
+        </div>
+        <div class="section-body">
+          <div class="grid-2">
+            <div class="field">
+              <label for="trestbps">Resting Blood Pressure <span style="color:#484f58">(mmHg)</span></label>
+              <input type="number" id="trestbps" name="trestbps" placeholder="e.g. 130" required />
+            </div>
+            <div class="field">
+              <label for="chol">Serum Cholesterol <span style="color:#484f58">(mg/dl)</span></label>
+              <input type="number" id="chol" name="chol" placeholder="e.g. 240" required />
+            </div>
+            <div class="field">
+              <label for="thalach">Max Heart Rate Achieved</label>
+              <input type="number" id="thalach" name="thalach" placeholder="e.g. 150" required />
+            </div>
+            <div class="field">
+              <label for="oldpeak">ST Depression <span style="color:#484f58">(oldpeak)</span></label>
+              <input type="number" id="oldpeak" name="oldpeak" placeholder="e.g. 1.0" step="0.1" required />
+            </div>
+          </div>
+        </div>
+      </div>
 
-    {% if prediction %}
-    <div class="result">{{ prediction }}</div>
-    {% endif %}
-  </div>
+      <!-- Diagnostics -->
+      <div class="section">
+        <div class="section-header">
+          <div class="icon">📋</div>
+          <span>Diagnostic Indicators</span>
+        </div>
+        <div class="section-body">
+          <div class="grid-3">
+            <div class="field">
+              <label for="fbs">Fasting Blood Sugar &gt;120 <span style="color:#484f58">(0/1)</span></label>
+              <input type="number" id="fbs" name="fbs" placeholder="0 or 1" min="0" max="1" step="1" required />
+            </div>
+            <div class="field">
+              <label for="restecg">Resting ECG <span style="color:#484f58">(0–2)</span></label>
+              <input type="number" id="restecg" name="restecg" placeholder="0–2" min="0" max="2" step="1" required />
+            </div>
+            <div class="field">
+              <label for="exang">Exercise Induced Angina <span style="color:#484f58">(0/1)</span></label>
+              <input type="number" id="exang" name="exang" placeholder="0 or 1" min="0" max="1" step="1" required />
+            </div>
+            <div class="field">
+              <label for="slope">Slope of ST Segment <span style="color:#484f58">(0–2)</span></label>
+              <input type="number" id="slope" name="slope" placeholder="0–2" min="0" max="2" step="1" required />
+            </div>
+            <div class="field">
+              <label for="ca">Major Vessels Colored <span style="color:#484f58">(0–4)</span></label>
+              <input type="number" id="ca" name="ca" placeholder="0–4" min="0" max="4" step="1" required />
+            </div>
+            <div class="field">
+              <label for="thal">Thalassemia <span style="color:#484f58">(0–3)</span></label>
+              <input type="number" id="thal" name="thal" placeholder="0–3" min="0" max="3" step="1" required />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Bar -->
+      <div class="section" style="margin-bottom:0">
+        <div class="action-bar">
+          <button type="reset" class="btn-reset">Clear Form</button>
+          <button type="submit" class="btn-predict">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zm.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM8 5.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/>
+            </svg>
+            Run Assessment
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </main>
+
+  <footer>
+    CardioScan · For research and educational use only · Not a substitute for medical advice
+  </footer>
+
 </body>
 </html>
